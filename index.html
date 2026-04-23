@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlassForge — CSS Card Effect Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0c0e14;
+    --surface:   #13151f;
+    --surface2:  #1b1e2b;
+    --border:    rgba(255,255,255,0.07);
+    --border2:   rgba(255,255,255,0.13);
+    --fg:        #e8eaf0;
+    --fg2:       #b8c2d8;
+    --fg3:       #7a86a0;
+    --accent:    #c8a96e;
+    --accent2:   #7e6bff;
+    --ok:        #4ade80;
+    --mono:      'DM Mono', monospace;
+    --sans:      'Outfit', sans-serif;
+    --serif:     'Instrument Serif', serif;
+    --r:         12px;
+    --panel-w:   320px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 58px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(12,14,20,0.9);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .logo-name {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: -0.3px;
+    color: var(--fg);
+  }
+  .logo-name span { color: var(--accent); font-style: italic; }
+  .logo-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--fg3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .mode-switch {
+    display: flex;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-btn {
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--fg3);
+    font-family: var(--sans);
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+
+  /* ── LAYOUT ── */
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ── PREVIEW ── */
+  .preview-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 3rem 2rem;
+    overflow: hidden;
+    min-height: 540px;
+  }
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+  .bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    transition: background 0.6s ease;
+  }
+  .orb1 { width: 400px; height: 400px; top: -80px; left: -60px; opacity: 0.35; }
+  .orb2 { width: 320px; height: 320px; bottom: -60px; right: -40px; opacity: 0.25; }
+
+  /* ── CARD PREVIEW ── */
+  #card-preview {
+    position: relative;
+    z-index: 2;
+    width: 340px;
+    min-height: 220px;
+    padding: 32px;
+    cursor: default;
+    transition: all 0.35s ease;
+  }
+  .card-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .card-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .card-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.5;
+  }
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .card-tag {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .card-btn {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    cursor: default;
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    width: var(--panel-w);
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .panel::-webkit-scrollbar { width: 4px; }
+  .panel::-webkit-scrollbar-track { background: transparent; }
+  .panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  .panel-section {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-section:last-child { border-bottom: none; }
+  .section-title {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg3);
+    margin-bottom: 14px;
+    font-family: var(--mono);
+  }
+
+  /* Controls */
+  .control { margin-bottom: 14px; }
+  .control:last-child { margin-bottom: 0; }
+  .ctrl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .ctrl-label {
+    font-size: 12px;
+    color: var(--fg2);
+    font-family: var(--mono);
+  }
+  .ctrl-val {
+    font-size: 11px;
+    color: var(--accent);
+    font-family: var(--mono);
+    min-width: 36px;
+    text-align: right;
+  }
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--surface2);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  /* Color row */
+  .color-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .color-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .color-swatch.active { border-color: #fff; transform: scale(1.12); }
+  .color-swatch:hover:not(.active) { transform: scale(1.08); }
+  .custom-color-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .custom-color-wrap label { font-size: 11px; color: var(--fg3); font-family: var(--mono); }
+  input[type=color] {
+    width: 32px;
+    height: 26px;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    background: var(--surface2);
+    cursor: pointer;
+    padding: 2px;
+  }
+
+  /* Toggle checkbox */
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .toggle-label { font-size: 12px; color: var(--fg2); font-family: var(--mono); }
+  .toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--surface2);
+    border-radius: 99px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    transition: background 0.2s;
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--fg3);
+    transition: all 0.2s;
+  }
+  .toggle input:checked + .toggle-track { background: var(--accent2); border-color: var(--accent2); }
+  .toggle input:checked + .toggle-track::after { left: 18px; background: #fff; }
+
+  /* Shadow preset pills */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .preset-pill {
+    padding: 8px 0;
+    border-radius: 8px;
+    font-size: 11px;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--fg2);
+    font-family: var(--mono);
+    transition: all 0.15s;
+  }
+  .preset-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-pill.active { border-color: var(--accent); background: rgba(200,169,110,0.1); color: var(--accent); }
+
+  /* Style mode tabs */
+  .style-tabs {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+    margin-bottom: 14px;
+  }
+  .style-tab {
+    flex: 1;
+    padding: 6px 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    color: var(--fg3);
+    transition: all 0.2s;
+    font-family: var(--mono);
+    border: none;
+    background: none;
+  }
+  .style-tab.active {
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+
+  /* ── CODE OUTPUT ── */
+  .code-panel {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .code-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .code-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .code-lang {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(126,107,255,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(126,107,255,0.2);
+  }
+  .copy-btn {
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--fg2);
+    font-family: var(--mono);
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .copy-btn:hover { border-color: var(--ok); color: var(--ok); }
+  .copy-btn.copied { border-color: var(--ok); color: var(--ok); background: rgba(74,222,128,0.08); }
+  .code-body {
+    padding: 16px 20px;
+    overflow-x: auto;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .code-body::-webkit-scrollbar { height: 4px; width: 4px; }
+  .code-body::-webkit-scrollbar-track { background: transparent; }
+  .code-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+  pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--fg2);
+    white-space: pre;
+  }
+  .tok-prop { color: #7dd3fc; }
+  .tok-val  { color: #86efac; }
+  .tok-punc { color: var(--fg3); }
+  .tok-sel  { color: var(--accent); }
+
+  /* ── BOTTOM STATUS ── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 32px;
+    border-top: 1px solid var(--border);
+    background: rgba(12,14,20,0.6);
+  }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ok);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .status-text { font-family: var(--mono); font-size: 10px; color: var(--fg3); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--fg);
+    color: var(--bg);
+    padding: 8px 20px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-family: var(--mono);
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* neumorphism mode switch */
+  body.neu-mode .preview-area {
+    background: #e0e5ec;
+  }
+  body.neu-mode .bg-grid { display: none; }
+  body.neu-mode .bg-orb { display: none; }
+  body.neu-mode .card-title { color: #3a4060; }
+  body.neu-mode .card-sub { color: #7a8099; }
+  body.neu-mode .card-tag {
+    background: rgba(0,0,0,0.06);
+    border-color: rgba(0,0,0,0.08);
+    color: #5a6080;
+  }
+  body.neu-mode .card-btn {
+    background: #e0e5ec;
+    border: none;
+    color: #5a6080;
+  }
+  body.neu-mode .card-avatar {
+    background: #e0e5ec;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .workspace { flex-direction: column; }
+    .panel { width: 100%; border-left: none; border-top: 1px solid var(--border); }
+    #card-preview { width: 290px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span class="logo-name">Glass<span>Forge</span></span>
+    <span class="logo-tag">// CSS Builder</span>
+  </div>
+  <div class="mode-switch">
+    <button class="mode-btn active" onclick="setMode('glass',this)">Glassmorphism</button>
+    <button class="mode-btn" onclick="setMode('neu',this)">Neumorphism</button>
+  </div>
+</header>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+
+  <!-- PREVIEW -->
+  <div class="preview-area" id="previewArea">
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb1" id="orb1"></div>
+    <div class="bg-orb orb2" id="orb2"></div>
+
+    <div id="card-preview">
+      <div class="card-inner">
+        <div class="card-avatar">✦</div>
+        <div class="card-title">Premium Card Effect</div>
+        <div class="card-sub">Drag the controls to adjust every parameter in real time. Your production-ready CSS updates instantly.</div>
+        <div class="card-tags">
+          <span class="card-tag">CSS</span>
+          <span class="card-tag">Glassmorphism</span>
+          <span class="card-tag">No JS</span>
+        </div>
+        <div class="card-btn">Get Started →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div class="panel">
+
+    <!-- Style mode sub-tabs -->
+    <div class="panel-section">
+      <div class="section-title">Effect Mode</div>
+      <div class="style-tabs" id="styleTabs">
+        <button class="style-tab active" onclick="setStyle('glass',this)">Glass</button>
+        <button class="style-tab" onclick="setStyle('frosted',this)">Frosted</button>
+        <button class="style-tab" onclick="setStyle('tinted',this)">Tinted</button>
+        <button class="style-tab" onclick="setStyle('dark',this)">Dark</button>
+      </div>
+
+      <div class="section-title" style="margin-top:4px">Theme Presets</div>
+      <div class="preset-grid" id="presetGrid">
+        <div class="preset-pill active" onclick="applyPreset('aurora',this)">Aurora</div>
+        <div class="preset-pill" onclick="applyPreset('ocean',this)">Ocean</div>
+        <div class="preset-pill" onclick="applyPreset('ember',this)">Ember</div>
+        <div class="preset-pill" onclick="applyPreset('violet',this)">Violet</div>
+        <div class="preset-pill" onclick="applyPreset('mono',this)">Monochrome</div>
+        <div class="preset-pill" onclick="applyPreset('forest',this)">Forest</div>
+      </div>
+    </div>
+
+    <!-- Background -->
+    <div class="panel-section">
+      <div class="section-title">Background Color</div>
+      <div class="color-row" id="bgSwatches"></div>
+      <div class="custom-color-wrap">
+        <label>Custom</label>
+        <input type="color" id="bgColorPick" value="#6a3de8" oninput="setCustomBg(this.value)">
+        <span class="ctrl-label" id="bgHexLabel" style="font-size:11px">#6a3de8</span>
+      </div>
+    </div>
+
+    <!-- Glass controls -->
+    <div class="panel-section" id="glassControls">
+      <div class="section-title">Glass Properties</div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Blur</span>
+          <span class="ctrl-val" id="blurVal">14px</span>
+        </div>
+        <input type="range" id="blur" min="0" max="40" value="14" oninput="update()">
+      </div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Opacity</span>
+          <span class="ctrl-val" id="opacityVal">12%</span>
+        </div>
+        <input type="range" id="opacity" min="0" max="60" value="12" oninput="update()">
+      </div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Border Opacity</span>
+          <span class="ctrl-val" id="bOpacityVal">18%</span>
+        </div>
+        <input type="range" id="bOpacity" min="0" max="60" value="18" oninput="update()">
+      </div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Saturation</span>
+          <span class="ctrl-val" id="satVal">180%</span>
+        </div>
+        <input type="range" id="sat" min="100" max="300" value="180" oninput="update()">
+      </div>
+    </div>
+
+    <!-- Neumorphism controls -->
+    <div class="panel-section" id="neuControls" style="display:none">
+      <div class="section-title">Shadow Properties</div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Intensity</span>
+          <span class="ctrl-val" id="neuIntVal">20</span>
+        </div>
+        <input type="range" id="neuInt" min="4" max="40" value="20" oninput="update()">
+      </div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Blur</span>
+          <span class="ctrl-val" id="neuBlurVal">40px</span>
+        </div>
+        <input type="range" id="neuBlur" min="8" max="60" value="40" oninput="update()">
+      </div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Distance</span>
+          <span class="ctrl-val" id="neuDistVal">10px</span>
+        </div>
+        <input type="range" id="neuDist" min="2" max="24" value="10" oninput="update()">
+      </div>
+
+      <div class="toggle-row" style="margin-top:10px">
+        <span class="toggle-label">Inset (pressed)</span>
+        <label class="toggle">
+          <input type="checkbox" id="neuInset" onchange="update()">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Geometry -->
+    <div class="panel-section">
+      <div class="section-title">Geometry</div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Border Radius</span>
+          <span class="ctrl-val" id="radiusVal">20px</span>
+        </div>
+        <input type="range" id="radius" min="0" max="48" value="20" oninput="update()">
+      </div>
+
+      <div class="control">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Padding</span>
+          <span class="ctrl-val" id="paddingVal">32px</span>
+        </div>
+        <input type="range" id="padding" min="12" max="56" value="32" oninput="update()">
+      </div>
+    </div>
+
+    <!-- Variants -->
+    <div class="panel-section">
+      <div class="section-title">Extras</div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Hover Lift Effect</span>
+        <label class="toggle">
+          <input type="checkbox" id="hoverEffect" checked onchange="update()">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Box Shadow</span>
+        <label class="toggle">
+          <input type="checkbox" id="shadowOn" checked onchange="update()">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Inner Glow</span>
+        <label class="toggle">
+          <input type="checkbox" id="innerGlow" onchange="update()">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="control" style="margin-top:6px">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Shadow Spread</span>
+          <span class="ctrl-val" id="shadowVal">24px</span>
+        </div>
+        <input type="range" id="shadow" min="0" max="60" value="24" oninput="update()">
+      </div>
+    </div>
+
+    <!-- Light variant -->
+    <div class="panel-section">
+      <div class="section-title">Output Variant</div>
+      <div class="style-tabs">
+        <button class="style-tab active" id="varDark" onclick="setVariant('dark',this)">Dark BG</button>
+        <button class="style-tab" id="varLight" onclick="setVariant('light',this)">Light BG</button>
+      </div>
+    </div>
+
+  </div><!-- /panel -->
+</div><!-- /workspace -->
+
+<!-- CODE OUTPUT -->
+<div class="code-panel">
+  <div class="code-header">
+    <div class="code-header-left">
+      <span class="code-title">Generated CSS</span>
+      <span class="code-lang">CSS3</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="copy-btn" id="copyFullBtn" onclick="copyFull()">Copy All</button>
+      <button class="copy-btn" onclick="copyInline()">Copy Inline</button>
+    </div>
+  </div>
+  <div class="code-body">
+    <pre id="codeOutput"></pre>
+  </div>
+</div>
+
+<!-- STATUS -->
+<div class="status-bar">
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="status-dot"></div>
+    <span class="status-text">Live preview active</span>
+  </div>
+  <span class="status-text" id="sizeIndicator"></span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentMode = 'glass'; // glass | neu
+let currentBg = '#6a3de8';
+let currentVariant = 'dark';
+
+const bgPresets = {
+  aurora:  { orb1: '#6a3de8', orb2: '#e83d8a', bg: '#6a3de8' },
+  ocean:   { orb1: '#0ea5e9', orb2: '#0d9488', bg: '#0ea5e9' },
+  ember:   { orb1: '#ea580c', orb2: '#dc2626', bg: '#c2410c' },
+  violet:  { orb1: '#7c3aed', orb2: '#2563eb', bg: '#7c3aed' },
+  mono:    { orb1: '#475569', orb2: '#1e293b', bg: '#334155' },
+  forest:  { orb1: '#166534', orb2: '#0f766e', bg: '#15803d' },
+};
+
+const stylePresets = {
+  glass:   { blur:14, opacity:12, bOpacity:18, sat:180 },
+  frosted: { blur:28, opacity:8,  bOpacity:25, sat:200 },
+  tinted:  { blur:10, opacity:25, bOpacity:30, sat:140 },
+  dark:    { blur:20, opacity:5,  bOpacity:10, sat:220 },
+};
+
+// Init bg swatches
+const bgColors = ['#6a3de8','#0ea5e9','#ea580c','#7c3aed','#166534','#e83d8a','#0d9488'];
+const swatchContainer = document.getElementById('bgSwatches');
+bgColors.forEach((c,i) => {
+  const d = document.createElement('div');
+  d.className = 'color-swatch' + (i===0?' active':'');
+  d.style.background = c;
+  d.dataset.color = c;
+  d.onclick = () => {
+    document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));
+    d.classList.add('active');
+    currentBg = c;
+    applyBgColor(c);
+    update();
+  };
+  swatchContainer.appendChild(d);
+});
+
+function applyBgColor(hex) {
+  document.getElementById('orb1').style.background = hex;
+  document.getElementById('bgColorPick').value = hex;
+  document.getElementById('bgHexLabel').textContent = hex;
+}
+
+function setCustomBg(val) {
+  currentBg = val;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));
+  document.getElementById('bgHexLabel').textContent = val;
+  applyBgColor(val);
+  update();
+}
+
+function applyPreset(name, el) {
+  document.querySelectorAll('.preset-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const p = bgPresets[name];
+  document.getElementById('orb1').style.background = p.orb1;
+  document.getElementById('orb2').style.background = p.orb2;
+  currentBg = p.bg;
+  applyBgColor(p.bg);
+  update();
+}
+
+function setStyle(name, el) {
+  document.querySelectorAll('#styleTabs .style-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const p = stylePresets[name];
+  if(p) {
+    document.getElementById('blur').value = p.blur;
+    document.getElementById('opacity').value = p.opacity;
+    document.getElementById('bOpacity').value = p.bOpacity;
+    document.getElementById('sat').value = p.sat;
+  }
+  update();
+}
+
+function setMode(mode, el) {
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentMode = mode;
+  if(mode === 'neu') {
+    document.body.classList.add('neu-mode');
+    document.getElementById('glassControls').style.display = 'none';
+    document.getElementById('neuControls').style.display = 'block';
+    document.getElementById('styleTabs').style.display = 'none';
+    document.getElementById('previewArea').style.background = '#e0e5ec';
+    document.getElementById('orb1').style.display = 'none';
+    document.getElementById('orb2').style.display = 'none';
+  } else {
+    document.body.classList.remove('neu-mode');
+    document.getElementById('glassControls').style.display = 'block';
+    document.getElementById('neuControls').style.display = 'none';
+    document.getElementById('styleTabs').style.display = 'flex';
+    document.getElementById('previewArea').style.background = '';
+    document.getElementById('orb1').style.display = 'block';
+    document.getElementById('orb2').style.display = 'block';
+  }
+  update();
+}
+
+function setVariant(v, el) {
+  document.querySelectorAll('.panel-section:last-child .style-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentVariant = v;
+  update();
+}
+
+function g(id) { return document.getElementById(id); }
+function gv(id) { return parseInt(g(id).value); }
+
+function update() {
+  const card = g('card-preview');
+  const radius = gv('radius');
+  const pad    = gv('padding');
+  const shadow = gv('shadow');
+  const shadowOn = g('shadowOn').checked;
+  const hover    = g('hoverEffect').checked;
+  const inner    = g('innerGlow').checked;
+
+  let style = '';
+  let cssLines = [];
+  let hoverLines = [];
+
+  if(currentMode === 'glass') {
+    const blur    = gv('blur');
+    const opacity = gv('opacity');
+    const bOp     = gv('bOpacity');
+    const sat     = gv('sat');
+
+    g('blurVal').textContent    = blur + 'px';
+    g('opacityVal').textContent = opacity + '%';
+    g('bOpacityVal').textContent= bOp + '%';
+    g('satVal').textContent     = sat + '%';
+
+    const bgAlpha = (opacity/100).toFixed(2);
+    const bAlpha  = (bOp/100).toFixed(2);
+    const baseColor = currentVariant === 'light'
+      ? `rgba(255,255,255,${bgAlpha})`
+      : `rgba(255,255,255,${bgAlpha})`;
+
+    let boxShadowParts = [];
+    if(shadowOn)   boxShadowParts.push(`0 ${Math.round(shadow/3)}px ${shadow}px rgba(0,0,0,0.25)`);
+    if(inner)      boxShadowParts.push(`inset 0 1px 0 rgba(255,255,255,0.3)`);
+    const boxShadow = boxShadowParts.length ? boxShadowParts.join(', ') : 'none';
+
+    style = `
+      background: rgba(255,255,255,${bgAlpha});
+      backdrop-filter: blur(${blur}px) saturate(${sat}%);
+      -webkit-backdrop-filter: blur(${blur}px) saturate(${sat}%);
+      border: 1px solid rgba(255,255,255,${bAlpha});
+      border-radius: ${radius}px;
+      padding: ${pad}px;
+      ${boxShadow !== 'none' ? `box-shadow: ${boxShadow};` : ''}
+    `;
+
+    cssLines = [
+      `.glass-card {`,
+      `  background: rgba(255, 255, 255, ${bgAlpha});`,
+      `  backdrop-filter: blur(${blur}px) saturate(${sat}%);`,
+      `  -webkit-backdrop-filter: blur(${blur}px) saturate(${sat}%);`,
+      `  border: 1px solid rgba(255, 255, 255, ${bAlpha});`,
+      `  border-radius: ${radius}px;`,
+      `  padding: ${pad}px;`,
+    ];
+    if(boxShadow !== 'none') cssLines.push(`  box-shadow: ${boxShadow};`);
+    cssLines.push(`  transition: transform 0.25s ease, box-shadow 0.25s ease;`);
+    cssLines.push(`}`);
+    if(hover) {
+      cssLines.push(``);
+      cssLines.push(`.glass-card:hover {`);
+      cssLines.push(`  transform: translateY(-4px);`);
+      if(shadowOn) cssLines.push(`  box-shadow: 0 ${Math.round(shadow/2)}px ${shadow*2}px rgba(0,0,0,0.3);`);
+      cssLines.push(`}`);
+    }
+
+  } else {
+    // Neumorphism
+    const intensity = gv('neuInt');
+    const neuBlur   = gv('neuBlur');
+    const neuDist   = gv('neuDist');
+    const inset     = g('neuInset').checked;
+
+    g('neuIntVal').textContent  = intensity;
+    g('neuBlurVal').textContent = neuBlur + 'px';
+    g('neuDistVal').textContent = neuDist + 'px';
+
+    const base = '#e0e5ec';
+    const dark  = `rgba(0,0,0,${(intensity/100).toFixed(2)})`;
+    const light = `rgba(255,255,255,${Math.min(1,intensity/60+0.3).toFixed(2)})`;
+    const prefix = inset ? 'inset ' : '';
+
+    const shadow1 = `${prefix}${neuDist}px ${neuDist}px ${neuBlur}px ${dark}`;
+    const shadow2 = `${prefix}-${neuDist}px -${neuDist}px ${neuBlur}px ${light}`;
+    const boxShadow = `${shadow1}, ${shadow2}`;
+
+    style = `
+      background: ${base};
+      border-radius: ${radius}px;
+      padding: ${pad}px;
+      box-shadow: ${boxShadow};
+      border: none;
+    `;
+
+    cssLines = [
+      `.neu-card {`,
+      `  background: #e0e5ec;`,
+      `  border-radius: ${radius}px;`,
+      `  padding: ${pad}px;`,
+      `  box-shadow: ${shadow1},`,
+      `              ${shadow2};`,
+      `  transition: box-shadow 0.25s ease;`,
+      `}`,
+    ];
+    if(hover) {
+      const h1 = `${prefix}${Math.round(neuDist*0.6)}px ${Math.round(neuDist*0.6)}px ${Math.round(neuBlur*0.6)}px ${dark}`;
+      const h2 = `${prefix}-${Math.round(neuDist*0.6)}px -${Math.round(neuDist*0.6)}px ${Math.round(neuBlur*0.6)}px ${light}`;
+      cssLines.push(``);
+      cssLines.push(`.neu-card:hover {`);
+      cssLines.push(`  box-shadow: ${h1}, ${h2};`);
+      cssLines.push(`}`);
+    }
+  }
+
+  // Apply to preview card
+  const props = style.split(';').map(s=>s.trim()).filter(Boolean);
+  props.forEach(p => {
+    const [k,...v] = p.split(':');
+    if(k && v) card.style.setProperty(k.trim(), v.join(':').trim());
+  });
+  if(hover) {
+    card.onmouseenter = () => {
+      card.style.transform = 'translateY(-4px)';
+    };
+    card.onmouseleave = () => {
+      card.style.transform = '';
+    };
+  } else {
+    card.onmouseenter = null;
+    card.onmouseleave = null;
+    card.style.transform = '';
+  }
+
+  g('radiusVal').textContent  = radius + 'px';
+  g('paddingVal').textContent = pad + 'px';
+  g('shadowVal').textContent  = shadow + 'px';
+
+  renderCode(cssLines);
+  updateSizeIndicator(cssLines);
+}
+
+function renderCode(lines) {
+  const pre = g('codeOutput');
+  const html = lines.map(line => {
+    if(line.startsWith('.') || line === '}') {
+      return `<span class="tok-sel">${esc(line)}</span>`;
+    }
+    const m = line.match(/^(\s*)([a-z\-]+)(\s*:\s*)(.+?)(;?)$/);
+    if(m) {
+      return `${esc(m[1])}<span class="tok-prop">${esc(m[2])}</span><span class="tok-punc">${esc(m[3])}</span><span class="tok-val">${esc(m[4])}</span><span class="tok-punc">${esc(m[5])}</span>`;
+    }
+    return `<span style="color:var(--fg3)">${esc(line)}</span>`;
+  }).join('\n');
+  pre.innerHTML = html;
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function getRawCSS() {
+  const lines = g('codeOutput').innerText;
+  return lines;
+}
+
+function updateSizeIndicator(lines) {
+  const raw = lines.join('\n');
+  const bytes = new TextEncoder().encode(raw).length;
+  g('sizeIndicator').textContent = `${bytes} bytes · ${lines.length} lines`;
+}
+
+function showToast(msg) {
+  const t = g('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function copyFull() {
+  const text = g('codeOutput').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = g('copyFullBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy All'; btn.classList.remove('copied'); }, 2000);
+    showToast('CSS copied to clipboard!');
+  });
+}
+
+function copyInline() {
+  const pre = g('codeOutput').innerText;
+  const lines = pre.split('\n')
+    .map(l=>l.trim())
+    .filter(l => l && !l.startsWith('.') && l !== '{' && l !== '}')
+    .join(' ');
+  navigator.clipboard.writeText(lines).then(() => showToast('Inline CSS copied!'));
+}
+
+// Init
+applyPreset('aurora', document.querySelector('.preset-pill'));
+update();
+</script>
+</body>
+</html>
